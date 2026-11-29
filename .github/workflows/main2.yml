@@ -1,0 +1,58 @@
+name: SMART CI
+
+on:
+    push:
+        branches:
+            - main
+            - "feature/**"
+        paths:
+            - "src/**"
+    pull_request:
+        branches:
+            - main
+
+    schedule:
+        - cron: "0 0 * * 0"
+            
+
+
+    workflow_dispatch:
+     inputs:
+      environment:
+        description: "choose an environment"
+        default: "staging"
+        required: true
+        type: choice
+        options:
+        - staging
+        - production
+
+
+jobs:
+    build-and-test:
+      strategy:
+        fail-fast: false
+        max-parallel: 3
+        matrix:
+            os: [ubuntu-latest]
+            node-version: [18.x, 20.x, 21.x ]
+      
+      runs-on: ${{ matrix.os }}
+      steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Check README.md existence
+        run: |
+          if [ ! -f "README.md" ]; then
+          echo "::warning::README.md is missing! Please add documentation."
+          fi
+          
+        
+
+        
