@@ -6,7 +6,7 @@ env:
 on: 
   workflow_dispatch:
     inputs:
-      target-env :
+      target-env:
         description: "choose env"
         type: choice
         default: "staging"
@@ -16,9 +16,24 @@ on:
         - production
 
 jobs:
+
   first-job:
    runs-on: ubuntu-latest
    steps:
+     - name: before check
+       run: ls -la 
+     - name: git the code
+       uses: actions/checkout@v4
+       with:
+         fetch-depth: 0
      - name: check
-       run: echo "Deploying $APP_NAME to ${{ inputs.target-env }}"
+       run: echo "Deploying $APP_NAME to ${{ inputs.target-env }}" && ls -la && git log --oneline
   
+  second-job:
+    needs: first-job
+    env:
+      APP_NAME: overriddenapp
+    runs-on: ubuntu-latest
+    steps:
+      - name: check2
+        run: echo "in app2 app is $APP_NAME" && ls -la
