@@ -1,15 +1,24 @@
 name: pipline
+
+env:
+  APP_NAME: sandboxApp
+  
 on: 
   workflow_dispatch:
-
+    inputs:
+      target-env :
+        description: "choose env"
+        type: choice
+        default: "staging"
+        required: true
+        options:
+        - staging
+        - production
 
 jobs:
   first-job:
    runs-on: ubuntu-latest
    steps:
      - name: check
-       run: |
-        pwd
-        whoami
-
+       run: echo "Deploying $APP_NAME to ${{ inputs.target-env }}"
   
