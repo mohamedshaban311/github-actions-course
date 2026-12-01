@@ -1,0 +1,49 @@
+name: day-2-ref
+
+env:
+  APP_NAME: sandboxApp
+  
+on: 
+  workflow_dispatch:
+    inputs:
+      target-env:
+        description: "choose env"
+        type: choice
+        default: "staging"
+        required: true
+        options:
+        - staging
+        - production
+
+permissions: 
+  contents: read
+concurrency:
+  group: ${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+
+jobs:
+
+  first-job:
+   runs-on: ubuntu-latest
+   timeout-minutes: 5
+   steps:
+     - name: before check
+       run: ls -la 
+     - name: git the code
+       uses: actions/checkout@v4
+       with:
+         fetch-depth: 0
+     - name: check
+       run: echo "Deploying $APP_NAME to ${{ inputs.target-env }}" && ls -la && git log --oneline
+     - name: Generate metadata & secrets
+       
+  second-job:
+    needs: first-job
+    env:
+      APP_NAME: overriddenapp
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: check2
+        run: echo "in app2 app is $APP_NAME" && ls -la
