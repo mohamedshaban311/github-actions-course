@@ -36,8 +36,10 @@ jobs:
          fetch-depth: 0
      - name: check
        run: echo "Deploying $APP_NAME to ${{ inputs.target-env }}" && ls -la && git log --oneline
-     - name: Generate metadata & secrets
-       
+     - name: read vault data
+       run: |
+        echo "${{ vars.PROJECT_TITLE }}"
+        echo "${{ secrets.MY_SECRET_KEY }}"
   second-job:
     needs: first-job
     env:
