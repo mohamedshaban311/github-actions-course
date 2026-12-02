@@ -49,3 +49,39 @@ jobs:
     steps:
       - name: check2
         run: echo "in app2 app is $APP_NAME" && ls -la
+  
+  matrix-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false           
+      max-parallel: 2            
+      matrix:
+        service: [frontend, backend]
+        env_type: [dev, prod]
+        exclude:
+          - service: frontend
+            env_type: dev       
+        include:
+          - service: frontend
+            port: 3000
+            folder: ./frontend
+          - service: backend
+            port: 5000
+            folder: ./backend
+
+    steps:
+      - name: Build Matrix Service
+        run: echo "Building ${{ matrix.service }} (${{ matrix.env_type }}) from ${{ matrix.folder }} on port ${{ matrix.port }}"
+
+      - name: Deploy to Live Production
+        if: inputs.target-env == 'production' && matrix.env_type == 'prod'
+        run: echo "DEPLOYING ${{ matrix.service }} to LIVE SERVER on port ${{ matrix.port }}!"
+
+      - name: Alert on Failure
+        if: failure()
+        run: | 
+          echo " ERROR: Build or Deploy failed for ${{ matrix.service }} (${{ matrix.env_type }})!"
+
+      - name: Cleanup Workspace
+        if: always()
+        run: echo "Cleaning temporary files for ${{ matrix.service }}..."      
